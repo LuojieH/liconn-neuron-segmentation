@@ -1,0 +1,5 @@
+# Input locations, relative to the repository root unless absolute. setup/download.sh fills the defaults; point
+# these elsewhere to reuse an existing download. Outputs always go to ./outputs (which may be a link to a larger
+# drive). Pipeline parameters are not here: each step's defaults are the reported pipeline (see README.md).
+data_zarr: data/mouse_cortex/ExM_Mouse_Cortex.zarr
+model_dir: models/lmd-vitl-p8-affinity-lvd

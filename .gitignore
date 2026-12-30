@@ -1,0 +1,11 @@
+# large / downloaded artefacts (re-created by setup/download.sh)
+data/
+models/
+third_party/
+outputs
+# no trailing slash on outputs: it may be a link to a larger drive, and the link must be ignored too
+*.zarr
+__pycache__/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/

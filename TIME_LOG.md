@@ -1,0 +1,27 @@
+# Time log
+
+**Author:** Luojie Huang
+
+Eight working days. Long runs went on unattended in between, and the hours of a session that served several phases are split between them.
+
+| Day | Phase | Hours | What |
+|---|---|---|---|
+| 1 | Get to know the task | 3.5 | Understand the task, model card and `metrics.py`. Set up the environment and downloads. Ran a smoke test of the model and an axis-order check. Audited the provided materials: the funlib voxel-size truncation, `metrics.py` behavior around label 0 (28 tests), a dominant soma and tiny GT objects. Wrote a scoring wrapper with a PQ guard. |
+| 2 | Literature and reference code | 6 | The model's own works: mia-train prediction and mia-evals' post-processors, compared on the same affinities under their default and LMD-benchmark protocols, replicated end to end, and their blockwise mutex watershed ported to Volara (identical partition). The published designs read and set up with their own code: MALA/LSD + waterz, the Seung lab's abiss (seuron defaults), FFN's split consensus, elf multicut. Evaluation practice: XPRESS skeleton metrics (ERL).|
+| 3 | Baseline pipeline | 8 | First end-to-end pipeline: 8 nm resampling, Volara inference task, Volara post-processing (worked around a LUT path bug, a Relabel cache collision and worker-dependent noise).|
+| 4 | Comparative methods | 8 | Ran the four designs on the whole volume and scored them with one background policy. Gave the label-everything baselines their own fixes (LSD fragment filter, abiss on decoded affinities) and tuned their thresholds on the tune half. Tested two hybrids (their fragments + our graph). Ran LSD-style agglomeration, blockwise and as one global pass. Tested voxel-stitched blockwise runs. Ran the exact block-free mutex watershed on a sub-volume as the reference. |
+| 5 | Final pipeline and parameter choices | 5 | Chose tuning-free runs. Made the consensus of two block layouts the default. Its choices were tested one by one: delete vs merge small segments, final nearest-label fill (rejected), center rule for the consensus (rejected), block sizes 128³ / 256³ / 512³ for every method. No parameter set on the GT. Neuroglancer viewer.|
+| 6 | Deeper study: block effects | 4 | Tiling: prediction quality against distance to the window face, context per window, shifted tiles (no tile-face effect in the affinities or the segmentation). Studied seams in the affinities and seam variants. Studied merge location (block-made merges depend on block placement, not on faces or offset direction). |
+| 7 | Deeper study: evaluation, quality without GT, scaling | 4 | Ran controls with affinities carrying no model information. Tested blended windows. Proposed background-aware metrics. Literature review on unsupervised evaluations for connectome segmentation. Tested GT-free signals against GT (self-consistency, affinity constraint violations, dangling ends, structural priors: skeleton crossings and loops, calibre jumps). Tested scaling on this machine: multi-GPU inference (3.3× on 4 GPUs, identical output), CPU worker scaling, fault injection. |
+| 8 | Deliverables and reproducibility | 8 | Prepared RESULTS.md, README and the 20-minute presentation, reorganized voxel level → blockwise → consensus → comparisons. Built a clean repository, reproduced it from scratch in a fresh environment (identical task metrics) and walked through it in `main.ipynb`. Set up public neuroglancer views (2D review, 3D reconstruction with prediction and GT side by side) with all outputs on a public dataset.|
+| **Total** | | **46.5** | |
+
+## Improvement ideas if more time
+
+- **Better affinities** — the exact, block-free mutex watershed leaves as many merged pairs (332) as the final pipeline (327), so the remaining merges are in the affinities. We could try test-time augmentation (flips/rotations averaged).
+- **Fuse fragments and edge statistics into inference** — both are blockwise and could run on each block while it is in GPU memory, removing the affinity store (7.4 GB for this volume, 131 TB for 1000 volumes of 27 Gvox).
+- **Less inference context** (e.g. 224³ windows keeping 128³) — ~2.2× fewer FLOPs, since attention dominates the cost. A context of 32 voxels costs +0.30 VOI, and the range in between is untested.
+- **Post-processing on the GPU** — it is CPU-bound (~210–370 core-hours per 27 Gvox volume against ~1 H100-hour of inference). Edge tables, relabeling and the consensus counts move to the GPU with identical output. Fragment extraction needs a GPU-friendly fragmenter, validated on a GT box.
+- **Morphology-based merge flags** (NEURD-style rules on skeletons) — the GT-free merge proxy tested here locates merges per region but adds little per object beyond size.
+- **Learned edge costs** for the agglomeration designs (LSD merge functions, multicut costs), trained on a separate GT box.
+- **Agentic audit after segmentation** — a vision-language agent works through the GT-free flags (straight cuts at block faces, dangling ends, affinity-violation hotspots), largest impact first. For each it looks at what a proofreader would (3D views, and slices with raw, segmentation and affinities) and decides to join, keep, split or defer to a human, joining only when confident, since a wrong join creates a merge. It has to judge shape, because the affinity across a cut cannot tell a true split from a removed merge. Validate it on the GT box and on each batch's proofread sample (prior art: EM-Agent, a 2026 preprint).

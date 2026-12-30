@@ -1,0 +1,14 @@
+# Packages beyond the provided environment.yml, installed into it by setup/setup_envs.sh (pip install -r).
+# Versions are the ones the reported results were made with.
+# headless neuroglancer screenshots (pipeline/05_view.py --screenshots)
+selenium==4.38.0
+# skeleton metrics (pipeline/04_evaluate.py --skeletons, studies/shared/skeleton_scores.py) and QC studies
+kimimaro==5.9.1
+connected-components-3d==4.1.1
+edt==3.1.2
+fastremap==1.21.0
+# executing main.ipynb (jupyter nbconvert --to notebook --execute --inplace main.ipynb)
+nbconvert==7.18.0
+ipykernel==7.4.0
+nbclient==0.11.0
+zmesh==1.15.0  # 3D meshes for the public neuroglancer view (pipeline/05_publish_view.py)
