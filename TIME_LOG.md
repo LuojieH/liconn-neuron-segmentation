@@ -2,7 +2,7 @@
 
 **Author:** Luojie Huang
 
-Eight working days. Long runs went on unattended in between, and the hours of a session that served several phases are split between them.
+Eight working days. Long runs went on unattended in between, and the hours are estimated as the total of small sessions from each phase.
 
 | Day | Phase | Hours | What |
 |---|---|---|---|
