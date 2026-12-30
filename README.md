@@ -3,7 +3,7 @@
 **Author:** Luojie Huang
 
 An affinity-based neuron segmentation pipeline for the LICONN expansion-microscopy mouse-cortex volume
-(`ai-hhmi/mouse_cortex`), built for the take-home assignment in `task.md`. A pretrained model predicts affinities
+(`ai-hhmi/mouse_cortex`). A pretrained model predicts affinities
 blockwise with Volara, Volara post-processing turns them into a segmentation, and `metrics.py` scores it on the
 annotated box.
 
