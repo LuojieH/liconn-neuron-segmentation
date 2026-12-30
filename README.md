@@ -3,8 +3,7 @@
 **Author:** Luojie Huang
 
 An affinity-based neuron segmentation pipeline for the LICONN expansion-microscopy mouse-cortex volume
-(`ai-hhmi/mouse_cortex`). A pretrained model predicts affinities
-blockwise with Volara, Volara post-processing turns them into a segmentation, and `metrics.py` scores it on the
+(`ai-hhmi/mouse_cortex`). A pretrained model predicts affinities blockwise with Volara. Volara post-processing turns them into a segmentation, and `metrics.py` scores it on the
 annotated box.
 
 <p align="center"><img src="docs/teaser.gif" width="420" alt="Rotating 3D view of the 300 largest predicted neurons in the whole volume, with the GT box outlined in white"></p>
@@ -44,8 +43,7 @@ bash setup/download.sh                 # data (353 MB), model (1.2 GB), third-pa
 bash setup/setup_envs.sh               # optional: skeleton metrics, screenshots and the comparison environments
 ```
 
-Tested on Ubuntu with one NVIDIA RTX A5500 (24 GB). Inference needs about 12 GB of GPU memory, everything else runs
-on the CPU. To use data or a model downloaded elsewhere, edit `config.yaml`.
+Tested on Ubuntu with one NVIDIA RTX A5500 (24 GB). Inference needs about 12 GB of GPU memory, everything else runs on the CPU. To use data or a model downloaded elsewhere, edit `config.yaml`.
 
 ## Run
 
@@ -58,7 +56,7 @@ python pipeline/05_view.py --seg outputs/consensus10f.zarr/segmentation --screen
 python -m pytest tests -q
 ```
 
-Or open `main.ipynb` from the repository root: it runs the same steps and skips any step whose output exists.
+Or open `main.ipynb` from the repository root: it runs the same steps.
 
 | Step | Script | What it does |
 |---|---|---|
@@ -66,11 +64,10 @@ Or open `main.ipynb` from the repository root: it runs the same steps and skips 
 | 2 | `02_predict.py --fast` | Blockwise affinity prediction with Volara over the whole volume, written to zarr with metadata. |
 | 3 | `03_postprocess.py` | Fragment-graph mutex watershed on two block layouts, combined by FFN's split consensus (default). |
 | 4 | `04_evaluate.py` | `metrics.py` scores on the whole GT box, plus filled VOI and skeleton metrics (ERL, merged pairs). |
-| 5 | `05_view.py`, `05_view_3d.py`, `05_publish_view.py` | Local neuroglancer views, the public links (needs a Hugging Face login), and the teaser GIF (`05_publish_view.py gif`). |
+| 5 | `05_view.py`, `05_view_3d.py`, `05_publish_view.py` | Local neuroglancer views, the public links (need a Hugging Face login), and the teaser GIF (`05_publish_view.py gif`). |
 
 **Notes**
-- One GPU and one process are enough, as `task.md` expects. `--num-workers` only sets the number of CPU processes in
-  step 3, and `--gpus` in step 2 exists for the scaling study.
+- One GPU and one process are enough, as `task.md` expects. `--num-workers` only sets the number of CPU processes in step 3, and `--gpus` in step 2 exists for the scaling study.
 - Every step resumes: Volara records finished blocks, so a rerun skips them (`--fresh` restarts prediction).
 - The other post-processing methods compared in RESULTS.md: `03_postprocess.py --method voxel | stitch | fragments`.
 - A fresh run reproduces the task metrics exactly. ERL and merged pairs can differ in the last digit (2.06 µm, 326),
@@ -93,8 +90,7 @@ under `outputs/`. Run them from the repository root after the pipeline.
 | `scaling/` | `throughput_scaling.py`, `fault_injection.py`, `storage_accounting.py`, `scan_variation.py` | 5 |
 | `shared/` | `crop_segs.py` (segmentation registry), `score_designs.py`, `skeleton_scores.py`, `fig_compare_designs.py` | all |
 
-Some studies need extra environments from `setup/setup_envs.sh`, and each docstring names its inputs. Studies whose
-results are not in RESULTS.md are not in this repository.
+Some studies need extra environments from `setup/setup_envs.sh`, and each docstring names its inputs. Studies whose results are not in RESULTS.md are not in this repository.
 
 ## Outputs
 
@@ -119,7 +115,7 @@ The main outputs (OME-Zarr 0.5, axes z, y, x in nm, metadata with every step, pa
 
 I used two AI assistants, **Claude Opus 5.6** (Anthropic) and **GPT-6.3 Astra** (OpenAI):
 
-- **Literature review (GPT):** searching related publication and codebase on affinity prediction and affinity-to-segmentation postprocessing.
+- **Literature review (GPT):** searching for related publications and codebases on affinity prediction and affinity-to-segmentation postprocessing.
 - **Scaffolding (Claude):** setting up the repository layout and the configurations of the comparative methods.
 - **Coding and debugging (Claude):** real-time coding and debugging assistant, pipeline execution speed optimization.
 - **Code auditing (GPT):** reviewing the code, optimizing code formatting and comments, and cleaning up the repository for publication.
