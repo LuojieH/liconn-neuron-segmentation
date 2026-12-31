@@ -44,9 +44,9 @@ background policy for every method, section 2), *ERL* [2] and *merged GT pairs* 
 
 **Key findings**
 
-1. **The largest gain came from the input, not the post-processing.**
+1. **The input resampling matters before any post-processing.**
    - Linear 10 → 8 nm interpolation makes the noise level vary periodically with position (period 5 voxels), and the watershed cuts along that pattern.
-   - Band-limited (Fourier) resampling removes it: VOI −0.22 and ERL +23 % with everything else equal.
+   - Band-limited (Fourier) resampling removes the pattern and reduces merged pairs in every setting tested (−6 to −11 %). In the final pipeline, it also gives VOI −0.22 and ERL +23 %, almost all from the merge part of VOI. In two other settings, the VOI change is small.
 2. **Most false merges are already in the affinities.**
    - Even the exact, block-free mutex watershed leaves 332 merged pairs, so post-processing can trade merges for splits but not remove them.
 3. **Blockwise processing costs accuracy where blocks are joined. A two-layout consensus recovers most of it.**
@@ -65,9 +65,9 @@ background policy for every method, section 2), *ERL* [2] and *merged GT pairs* 
 
 **Pre-processing decisions**
 
-1. **Voxel size rounded once.** The declared 25 × 9.9993 × 9.9993 nm is rounded to 25 × 10 × 10 nm, which funlib (Volara's array layer) would otherwise truncate to 25 × 9 × 9, a 10 % error. The rounding moves positions by ≤ 0.73 nm and changes no GT voxel (`pipeline/01_preprocess.py`).
+1. **Voxel size rounded once.** The declared 25 × 9.9993 × 9.9993 nm is rounded to 25 × 10 × 10 nm, which funlib (Volara's array layer) would otherwise truncate to 25 × 9 × 9, a 10% error. The rounding moves positions by ≤ 0.73 nm and changes no GT voxel (`pipeline/01_preprocess.py`).
 2. **One intensity window.** Intensities are clipped to the volume's 0.1st / 99.9th percentiles (190, 605), the model card's rule, with one window for the whole volume.
-3. **Band-limited resampling to 8 nm.** Resampling is Fourier-based, not linear. Linear 10 → 8 nm interpolation makes the noise level vary 2.75× with position (period 5 voxels in y and x), the model copies it into its affinities, and the watershed cuts straight slabs along it. With everything else equal, Fourier resampling gave VOI 2.394 → 2.174, PQ 0.414 → 0.424, ERL 1.56 → 1.92 µm and merged pairs 608 → 574.
+3. **Band-limited resampling to 8 nm.** Resampling is Fourier-based, not linear. Linear 10 → 8 nm interpolation makes the noise level vary 2.75× with position (period 5 voxels in y and x), the model copies it into its affinities, and the watershed cuts along it. 30% of straight cuts inside neurons fall on one of the five positions in the period, against 20% for Fourier. With everything else equal, Fourier resampling gave VOI 2.394 → 2.174 (merge part 1.32 → 1.10, split part unchanged), PQ 0.414 → 0.424, ERL 1.56 → 1.92 µm and merged pairs 608 → 574. With a Gaussian-smoothed processing order, VOI changed only 2.43 → 2.41 and ERL 1.51 → 1.47, while merged pairs still fell 810 → 723.
 
 **Blockwise inference** (`pipeline/02_predict.py`, `liconn_seg/inference.py`): 256³ windows with the central 128³ kept (64 voxels of context), mirror padding at the volume faces, bf16.
 
